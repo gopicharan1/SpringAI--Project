@@ -5,10 +5,12 @@ import org.springframework.ai.chat.client.ChatClient;
 //import org.springframework.ai.chat.memory.ChatMemory;
 //import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
 //import org.springframework.ai.chat.memory.MessageWindowChatMemory;
+import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +21,10 @@ import java.util.Map;
 public class OpenAIController {
 
     private final ChatClient chatClient;
+
+    @Autowired
+    @Qualifier("openAiEmbeddingModel")
+    private EmbeddingModel embeddingModel;
 
     public OpenAIController(@Qualifier("openAiChatModel") ChatModel chatModel) {
         this.chatClient = ChatClient.create(chatModel);
@@ -55,10 +61,10 @@ public class OpenAIController {
     @PostMapping("/api/recommend")
     public String recommend(@RequestParam String type, @RequestParam String year, @RequestParam String lang) {
 
-        String  tempt = """
+        String tempt = """
                     I Want to watch a {type} movie released in {year} and in {lang} language. 
                     Can you suggest me some good movies and tell me the cast and length of the movie
-                    
+                
                     response format should be:
                     1. Movie name 
                     2. basic plot
@@ -77,4 +83,13 @@ public class OpenAIController {
 
         return response;
     }
+
+    @PostMapping("/api/embedding")
+    public float[] embedding(@RequestParam String text) {
+        return embeddingModel.embed(text);
+
+    }
+
+
+
 }
