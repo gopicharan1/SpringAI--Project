@@ -90,6 +90,27 @@ public class OpenAIController {
 
     }
 
+    //385)Cosine Similarity Calculation between two texts using embeddings
+    @PostMapping("/api/similarity")
+    public double getSimilarity(@RequestParam String text1, @RequestParam String text2) {
+        float[] embedding1 = embeddingModel.embed(text1);
+        float[] embedding2 = embeddingModel.embed(text2);
 
+        double dotProduct = 0;
+        double norm1 = 0;
+        double norm2 = 0;
 
+        for (int i = 0; i < embedding1.length; i++) {
+            dotProduct += embedding1[i] * embedding2[i];
+            norm1 += Math.pow(embedding1[i], 2);
+            norm2 += Math.pow(embedding2[i], 2);
+        }
+        return dotProduct * 100 / (Math.sqrt(norm1) * Math.sqrt(norm2));
+    }
+
+    @PostMapping("/api/product")
+    public String getProducts(@RequestParam String text) {
+        return "";
+
+    }
 }
